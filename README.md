@@ -1,15 +1,18 @@
 # Holocron
 
-Panel de administración y dashboard web para un HTPC basado en Raspberry Pi.
+Panel de administración y dashboard web para un servidor de medios casero.
 
 Holocron es una aplicación web liviana, escrita en Go, para administrar de forma
-remota una Raspberry Pi que actúa como HTPC: corre **Jellyfin** como servidor de
-medios y **qBittorrent** para descargas por torrent. Se accede desde el navegador
+remota el servidor de medios de la casa: hoy **Ginebra**, una notebook x86 con
+Debian (empezó en una Raspberry Pi, y las releases siguen trayendo el binario
+`arm64`). Ginebra corre **Jellyfin** como servidor de medios, **qBittorrent** para
+descargas y las *arr (Radarr, Sonarr, Prowlarr, Bazarr) con Seerr para los pedidos. Se accede desde el navegador
 dentro de la red local, no expone nada a internet, y reúne en un solo lugar el estado
 del equipo y las tareas de mantenimiento habituales de la biblioteca.
 
 Es **un solo binario**, sin dependencias en el destino: la interfaz (plantillas, CSS y
-HTMX) va embebida en el ejecutable. Corre como servicio de systemd en la Pi.
+HTMX) va embebida en el ejecutable. Corre como servicio de systemd detrás de Caddy,
+que es la portada de `merli.store`.
 
 ## Qué hace
 
@@ -31,12 +34,23 @@ HTMX) va embebida en el ejecutable. Corre como servicio de systemd en la Pi.
   metadata, un botón le pide a Jellyfin que la vuelva a leer.
 - **Subtítulos** — lista los medios sin subtítulo en español y permite buscarlos y
   descargarlos desde OpenSubtitles.
+- **Ahora** — Actividad (qué se está mirando, qué llega, pedidos de Seerr, lo que
+  buscan Radarr y Sonarr), Hardware (CPU, memoria, red, discos y la batería que hace
+  de UPS) y Servicios (las units, las tareas programadas y el SMART), en vivo por SSE.
+- **Stack** — las apps del servidor con su versión, su estado y sus dos entradas: por
+  dominio y directo por IP.
+- **Dispositivos** — los aparatos de la casa, cada uno con nombre de ciudad, foto de la
+  ciudad y del aparato, IP y MAC, desde un `dispositivos.toml` que vive en el servidor.
+- **Hollywood** — la configuración del launcher de la tele y la entrada a su página.
+- **Gestión** — reiniciar o apagar servicios y el equipo, y el panel de
+  actualizaciones del servidor.
+- **En el teléfono** — se instala como app (PWA), con tema claro u oscuro.
 - **Torrents** — administra qBittorrent (estado, progreso, velocidades, pausar/reanudar/
   borrar) y agrega descargas pegando un magnet-link, eligiendo entre las
   **categorías** que ya tenés configuradas en qBittorrent.
 
 Los escaneos y trabajos pesados son **bajo demanda**: el usuario los dispara y los
-resultados se cachean; nada corre en loop consumiendo la Pi de fondo.
+resultados se cachean; nada corre en loop consumiendo el servidor de fondo.
 
 ## En el teléfono, como app
 
@@ -50,8 +64,10 @@ máquina apagada). Se actualiza sola con cada versión de Holocron. Detalle en
 ## App iOS
 
 Además de la web hay una **app nativa en SwiftUI** ([`ios/`](ios/)) que cubre las
-mismas áreas desde el teléfono: estado de la Pi, torrents (pegar un magnet desde el
-celular es el caso estrella), subtítulos y medios con explorador de disco.
+mismas áreas desde el teléfono: estado del servidor, torrents (pegar un magnet desde
+el celular es el caso estrella), subtítulos y medios con explorador de disco. Con la
+PWA quedó en segundo plano: no tiene las pantallas nuevas (Dispositivos, Hollywood,
+algunas categorías de Calidad) y todavía no se decidió si se sigue manteniendo.
 
 Habla con el servidor por una [API JSON versionada](docs/api.md) bajo `/api/v1`,
 que es la **única parte autenticada**: la web sigue abierta dentro de la LAN, pero
